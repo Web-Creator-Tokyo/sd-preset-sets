@@ -159,12 +159,14 @@
     });
     return out;
   }
+  var restoreFailed = [];
   async function restore(snap) {
     if (!snap) return;
     var ids = Object.keys(snap);
     for (var k = 0; k < ids.length; k++) {
       var id = ids[k], s = snap[id], root = $(id);
       if (!root) continue;
+      try {
       if (s.t === 'c') setChecked(id, s.v);
       else if (s.t === 'cg') {
         root.querySelectorAll('input[type=checkbox]').forEach(function (c) {
@@ -185,6 +187,7 @@
       } else {
         setVal(id, s.v);
       }
+      } catch (e) { restoreFailed.push(id); }
     }
   }
   function findAccordion(keyword) {
@@ -335,6 +338,7 @@
     load.addEventListener('click', async function () {
       var name = val('preset_sets_name' + s);
       status('呼び出し中…');
+      restoreFailed = [];
       try {
         var r = await post('/preset-sets/load', { name: name });
         if (!r.ok) { status(r.msg); return; }
@@ -344,6 +348,7 @@
         if (report.missingStyles.length) notes.push('スタイル「' + report.missingStyles.join('、') + '」は見つかりませんでした');
         if (report.failedDropdowns.length) notes.push(report.failedDropdowns.join('、') + 'は戻せませんでした');
         if (report.errors && report.errors.length) notes.push(report.errors.join('、') + 'でエラー');
+        if (restoreFailed.length) notes.push('戻せなかった項目: ' + restoreFailed.join('、'));
         if (notes.length) msg += '（' + notes.join('／') + '）';
         status(msg);
       } catch (e) { status('呼び出しに失敗しました'); }
