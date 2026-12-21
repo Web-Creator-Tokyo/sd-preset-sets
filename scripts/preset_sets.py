@@ -36,8 +36,8 @@ class Script(scripts.Script):
                 gr.Button("呼び出す", elem_id="preset_sets_load" + sfx)
                 gr.Button("削除", elem_id="preset_sets_delete" + sfx)
                 gr.Button("一覧を更新", elem_id="preset_sets_refresh" + sfx)
-            gr.HTML('<div id="preset_sets_list' + sfx + '" style="font-size:0.9em;opacity:0.85"></div>')
-            gr.HTML('<div id="preset_sets_status' + sfx + '" style="font-size:0.9em;opacity:0.85"></div>')
+            gr.Textbox(label="保存済みセット", interactive=False, elem_id="preset_sets_list" + sfx)
+            gr.Textbox(label="状態", interactive=False, elem_id="preset_sets_status" + sfx)
         return []
 
 def api_routes(demo, app):

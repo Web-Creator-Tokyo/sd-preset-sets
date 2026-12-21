@@ -2,14 +2,17 @@
 (function () {
   function $(id) { return document.querySelector('#' + id); }
   var activeBox = null;
-  function boxEl(kind) {
-    if (activeBox) {
-      var el = activeBox.querySelector('[id^="preset_sets_' + kind + '"]');
+  function boxInput(kind) {
+    var roots = [];
+    if (activeBox) roots.push(activeBox);
+    roots.push(document);
+    for (var k = 0; k < roots.length; k++) {
+      var el = roots[k].querySelector('[id^="preset_sets_' + kind + '"] textarea, [id^="preset_sets_' + kind + '"] input');
       if (el) return el;
     }
-    return $('preset_sets_' + kind + '_txt') || $('preset_sets_' + kind + '_img');
+    return null;
   }
-  function status(msg) { var el = boxEl('status'); if (el) el.textContent = msg; }
+  function status(msg) { var i = boxInput('status'); if (i) { i.value = msg; fire(i); } }
   function isImg2img() {
     var t = document.querySelector('#tabs .tab-nav button.selected, #tabs button.selected');
     return t && /img2img/i.test(t.textContent || '');
@@ -139,8 +142,8 @@
   }
   function refreshList() {
     fetch('/preset-sets/list').then(function (r) { return r.json(); }).then(function (r) {
-      var el = boxEl('list');
-      if (el) el.textContent = '保存済み: ' + (r.names.length ? r.names.join(' / ') : '（なし）');
+      var i = boxInput('list');
+      if (i) { i.value = r.names.length ? r.names.join(' / ') : '（なし）'; fire(i); }
     }).catch(function () {});
   }
   function post(path, body) {
