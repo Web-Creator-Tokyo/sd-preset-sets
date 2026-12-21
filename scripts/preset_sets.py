@@ -27,17 +27,19 @@ class Script(scripts.Script):
         return scripts.AlwaysVisible
 
     def ui(self, is_img2img):
-        sfx = "_img" if is_img2img else "_txt"
-        with gr.Accordion("セット保存（モデル・プロンプト・設定）", open=False):
+        sfx = '_img' if is_img2img else '_txt'
+        with gr.Accordion('セット保存（モデル・プロンプト・設定）', open=False):
             with gr.Row():
-                self.name_in = gr.Textbox(label="セット名", placeholder="例: ねいろ", elem_id="preset_sets_name" + sfx)
+                name_dd = gr.Dropdown(label='保存済みセット', choices=sorted(load_presets().keys()),
+                                      allow_custom_value=False, elem_id='preset_sets_name' + sfx, scale=3)
+                gr.Button('呼び出す', variant='primary', elem_id='preset_sets_load' + sfx, scale=1)
+                gr.Button('削除', elem_id='preset_sets_delete' + sfx, scale=1)
             with gr.Row():
-                gr.Button("現在の設定を保存", variant="primary", elem_id="preset_sets_save" + sfx)
-                gr.Button("呼び出す", elem_id="preset_sets_load" + sfx)
-                gr.Button("削除", elem_id="preset_sets_delete" + sfx)
-                gr.Button("一覧を更新", elem_id="preset_sets_refresh" + sfx)
-            gr.Textbox(label="保存済みセット", interactive=False, elem_id="preset_sets_list" + sfx)
+                gr.Textbox(label='新しいセット名', placeholder='名前を入れて保存', elem_id='preset_sets_newname' + sfx, scale=3)
+                gr.Button('現在の設定を保存', elem_id='preset_sets_save' + sfx, scale=1)
+                refresh_btn = gr.Button('一覧を更新', elem_id='preset_sets_refresh' + sfx, scale=1)
             gr.Textbox(label="状態", interactive=False, elem_id="preset_sets_status" + sfx)
+            refresh_btn.click(fn=lambda: gr.update(choices=sorted(load_presets().keys())), outputs=[name_dd])
         return []
 
 def api_routes(demo, app):
