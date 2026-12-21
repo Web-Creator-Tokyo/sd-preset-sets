@@ -134,6 +134,7 @@
     var roots = Array.prototype.slice.call(container.querySelectorAll('[id]')).reverse();
     var claimed = new Set();
     roots.forEach(function (root) {
+      if (/^component-\d+$/.test(root.id)) return; // 自動採番IDは再起動で変わるため記録しない
       var inputs = Array.prototype.slice.call(root.querySelectorAll('textarea, input, select')).filter(function (i) { return i.type !== 'file'; });
       if (!inputs.length) return;
       var unclaimed = inputs.filter(function (i) { return !claimed.has(i); });
@@ -165,6 +166,7 @@
     var ids = Object.keys(snap);
     for (var k = 0; k < ids.length; k++) {
       var id = ids[k], s = snap[id], root = $(id);
+      if (/^component-\d+$/.test(id)) continue; // 旧形式の自動採番IDは対象外
       if (!root) continue;
       try {
       if (s.t === 'c') setChecked(id, s.v);
