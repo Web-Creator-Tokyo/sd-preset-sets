@@ -275,7 +275,8 @@
     }
   }
   async function apply(p) {
-    var report = { missingStyles: [], failedDropdowns: [] };
+    var report = { missingStyles: [], failedDropdowns: [], errors: [] };
+    async function step(name, fn) { try { await fn(); } catch (e) { report.errors.push(name); } }
     var pre = (p.tab === 'img2img' || p.tab === 'txt2img') ? p.tab : prefix();
     setVal(pre + '_prompt', p.prompt);
     setVal(pre + '_neg_prompt', p.negative);
@@ -297,11 +298,13 @@
     } else {
       setVal(pre + '_denoising_strength', p.denoising);
     }
-    var st = await setMultiselect($(pre + '_styles'), p.styles || []);
-    report.missingStyles = st.missing;
-    await restore(p.controlnet);
-    await restore(p.adetailer);
-    await applyModelSettings(p, report);
+    await step('スタイル', async function () {
+      var st = await setMultiselect($(pre + '_styles'), p.styles || []);
+      report.missingStyles = st.missing;
+    });
+    await step('ControlNet', function () { return restore(p.controlnet); });
+    await step('ADetailer', function () { return restore(p.adetailer); });
+    await step('モデル設定', function () { return applyModelSettings(p, report); });
     return report;
   }
 
@@ -340,6 +343,7 @@
         var notes = [];
         if (report.missingStyles.length) notes.push('スタイル「' + report.missingStyles.join('、') + '」は見つかりませんでした');
         if (report.failedDropdowns.length) notes.push(report.failedDropdowns.join('、') + 'は戻せませんでした');
+        if (report.errors && report.errors.length) notes.push(report.errors.join('、') + 'でエラー');
         if (notes.length) msg += '（' + notes.join('／') + '）';
         status(msg);
       } catch (e) { status('呼び出しに失敗しました'); }
