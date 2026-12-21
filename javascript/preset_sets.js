@@ -177,8 +177,9 @@
         if (p.clip_skip !== undefined && p.clip_skip !== null) {
           fetch('/sdapi/v1/options', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ CLIP_stop_at_last_layers: p.clip_skip }) });
         }
-        apply(p);
-        setTimeout(function () { status('呼び出しました: ' + name); }, 300);
+        try { apply(p); } catch (e) {}
+        status('呼び出しました: ' + name);
+        setTimeout(function () { status('呼び出しました: ' + name); }, 1500);
       });
     });
     del.addEventListener('click', function () {
