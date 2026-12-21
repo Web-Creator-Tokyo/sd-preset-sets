@@ -1,8 +1,15 @@
 // sd-preset-sets v2: 主要設定＋スタイル・VAE・Clip skip・ControlNet・ADetailerまで保存する
 (function () {
   function $(id) { return document.querySelector('#' + id); }
-  function sfx() { return isImg2img() ? '_img' : '_txt'; }
-  function status(msg) { var el = $('preset_sets_status' + sfx()); if (el) el.textContent = msg; }
+  var activeBox = null;
+  function boxEl(kind) {
+    if (activeBox) {
+      var el = activeBox.querySelector('[id^="preset_sets_' + kind + '"]');
+      if (el) return el;
+    }
+    return $('preset_sets_' + kind + '_txt') || $('preset_sets_' + kind + '_img');
+  }
+  function status(msg) { var el = boxEl('status'); if (el) el.textContent = msg; }
   function isImg2img() {
     var t = document.querySelector('#tabs .tab-nav button.selected, #tabs button.selected');
     return t && /img2img/i.test(t.textContent || '');
@@ -132,7 +139,7 @@
   }
   function refreshList() {
     fetch('/preset-sets/list').then(function (r) { return r.json(); }).then(function (r) {
-      var el = $('preset_sets_list' + sfx());
+      var el = boxEl('list');
       if (el) el.textContent = '保存済み: ' + (r.names.length ? r.names.join(' / ') : '（なし）');
     }).catch(function () {});
   }
@@ -143,6 +150,10 @@
     var save = $('preset_sets_save' + s), load = $('preset_sets_load' + s), del = $('preset_sets_delete' + s);
     if (!save || save.dataset.bound) return;
     save.dataset.bound = '1';
+    var box = save.closest('.accordion, .gradio-accordion') || document;
+    [save, load, del].forEach(function (b) {
+      if (b) b.addEventListener('click', function () { activeBox = box; }, true);
+    });
     save.addEventListener('click', function () {
       var name = val('preset_sets_name' + s);
       var preset = collect();
