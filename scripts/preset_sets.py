@@ -30,7 +30,7 @@ class Script(scripts.Script):
         sfx = '_img' if is_img2img else '_txt'
         with gr.Accordion('セット保存（モデル・プロンプト・設定）', open=False):
             with gr.Row():
-                name_dd = gr.Dropdown(label='保存済みセット', choices=sorted(load_presets().keys()),
+                name_dd = gr.Dropdown(label='保存済みセット', choices=sorted(load_store().keys()),
                                       allow_custom_value=False, elem_id='preset_sets_name' + sfx, scale=3)
                 gr.Button('呼び出す', variant='primary', elem_id='preset_sets_load' + sfx, scale=1)
                 gr.Button('削除', elem_id='preset_sets_delete' + sfx, scale=1)
@@ -39,7 +39,7 @@ class Script(scripts.Script):
                 gr.Button('現在の設定を保存', elem_id='preset_sets_save' + sfx, scale=1)
                 refresh_btn = gr.Button('一覧を更新', elem_id='preset_sets_refresh' + sfx, scale=1)
             gr.Textbox(label="状態", interactive=False, elem_id="preset_sets_status" + sfx)
-            refresh_btn.click(fn=lambda: gr.update(choices=sorted(load_presets().keys())), outputs=[name_dd])
+            refresh_btn.click(fn=lambda: gr.update(choices=sorted(load_store().keys())), outputs=[name_dd])
         return []
 
 def api_routes(demo, app):
