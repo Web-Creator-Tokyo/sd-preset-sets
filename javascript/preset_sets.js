@@ -2,7 +2,7 @@
 // v3: Gradio 4.40 の Dropdown/Multiselect の実仕様に合わせて、ドロップダウンとスタイルを
 //     選択肢クリック（mousedown）で確実に復元する。状態表示の上書き不具合も修正。
 (function () {
-  function $(id) { return document.querySelector('#' + id); }
+  function $(id) { return document.getElementById(id); }
   var activeBox = null;
   function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   async function waitFor(fn, timeout) {
